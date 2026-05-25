@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   ScrollView, View, Text, TouchableOpacity,
   StyleSheet, Alert, ActivityIndicator,
 } from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
 import Animated, {
   useSharedValue, useAnimatedStyle,
   withTiming, Easing,
@@ -226,6 +227,15 @@ export function WellnessScreen() {
   const { report: r } = useAppContext();
   const [tab, setTab] = useState<Tab>('Nutrition');
   
+  const isFocused = useIsFocused();
+  const scrollRef = useRef<ScrollView>(null);
+
+  useEffect(() => {
+    if (isFocused) {
+      scrollRef.current?.scrollTo({ y: 0, animated: false });
+    }
+  }, [isFocused]);
+  
   // Interactive States
   const [containerWidth, setContainerWidth] = useState(0);
   const [selectedStress, setSelectedStress] = useState<string | null>(null);
@@ -298,6 +308,7 @@ export function WellnessScreen() {
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
       <ScrollView
+        ref={scrollRef}
         style={styles.scroll}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}

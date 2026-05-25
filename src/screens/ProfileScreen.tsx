@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   ScrollView, View, Text, TouchableOpacity, StyleSheet,
 } from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronRight, Bell, Share2, Moon, Minus, Plus, LogOut } from 'lucide-react-native';
@@ -29,6 +30,15 @@ export function ProfileScreen() {
     logout
   } = useAppContext();
   const { patient } = report;
+  
+  const isFocused = useIsFocused();
+  const scrollRef = useRef<ScrollView>(null);
+
+  useEffect(() => {
+    if (isFocused) {
+      scrollRef.current?.scrollTo({ y: 0, animated: false });
+    }
+  }, [isFocused]);
 
   const getRiskTier = (score: number) => {
     if (score >= 75) return { label: 'Very High', color: Colors.destructive };
@@ -98,6 +108,7 @@ export function ProfileScreen() {
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
       <ScrollView
+        ref={scrollRef}
         style={styles.scroll}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}

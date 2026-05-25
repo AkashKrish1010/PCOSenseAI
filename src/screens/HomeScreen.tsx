@@ -61,6 +61,14 @@ export function HomeScreen() {
   const { report } = useAppContext();
   const { patient, cyclePhase, cycleDay, riskScore } = report;
   const phaseIdx = phases.indexOf(cyclePhase as (typeof phases)[number]);
+  
+  const scrollRef = useRef<ScrollView>(null);
+
+  useEffect(() => {
+    if (isFocused) {
+      scrollRef.current?.scrollTo({ y: 0, animated: false });
+    }
+  }, [isFocused]);
 
   // Extract real clinical parameters from patient report
   const lhVal = report.hormones.find(h => h.name === 'LH')?.value || 14.2;
@@ -84,6 +92,7 @@ export function HomeScreen() {
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
       <ScrollView
+        ref={scrollRef}
         style={styles.scroll}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}

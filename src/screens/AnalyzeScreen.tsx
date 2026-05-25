@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   ScrollView, View, Text, TouchableOpacity,
   StyleSheet,
@@ -10,7 +10,7 @@ import Animated, {
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Dna, TestTube, Syringe, Upload, Check } from 'lucide-react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useIsFocused } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import * as DocumentPicker from 'expo-document-picker';
 import { useAppContext } from '../store/AppContext';
@@ -48,8 +48,16 @@ const STAGES = ['Reading', 'Extracting', 'Scoring', 'Generating Report'];
 export function AnalyzeScreen() {
   const insets = useSafeAreaInsets();
   const nav = useNavigation<NavProp>();
+  const isFocused = useIsFocused();
+  const scrollRef = useRef<ScrollView>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (isFocused) {
+      scrollRef.current?.scrollTo({ y: 0, animated: false });
+    }
+  }, [isFocused]);
 
   // Bouncing upload icon
   const bounceY = useSharedValue(0);
@@ -166,6 +174,7 @@ export function AnalyzeScreen() {
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
       <ScrollView
+        ref={scrollRef}
         style={styles.scroll}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}

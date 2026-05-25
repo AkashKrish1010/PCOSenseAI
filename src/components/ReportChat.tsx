@@ -123,6 +123,12 @@ export function ReportChat({ report }: ReportChatProps) {
   }]);
   const scrollRef = useRef<ScrollView>(null);
 
+  useEffect(() => {
+    if (open) {
+      setTimeout(() => scrollRef.current?.scrollToEnd({ animated: false }), 80);
+    }
+  }, [open]);
+
   const suggestions = [
     'Explain my LH:FSH ratio',
     'What foods help most?',

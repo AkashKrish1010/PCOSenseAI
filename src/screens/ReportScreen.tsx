@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   ScrollView, View, Text, TouchableOpacity,
   StyleSheet, Alert,
 } from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -22,6 +23,15 @@ export function ReportScreen() {
   const { report: r, isDoctorSharingEnabled } = useAppContext();
   const [dismissed, setDismissed] = useState<string[]>([]);
   const [openMgmt, setOpenMgmt]   = useState<number | null>(0);
+  
+  const isFocused = useIsFocused();
+  const scrollRef = useRef<ScrollView>(null);
+
+  useEffect(() => {
+    if (isFocused) {
+      scrollRef.current?.scrollTo({ y: 0, animated: false });
+    }
+  }, [isFocused]);
 
   const shareReportAsPDF = async () => {
     const htmlContent = `
@@ -164,6 +174,7 @@ export function ReportScreen() {
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
       <ScrollView
+        ref={scrollRef}
         style={styles.scroll}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
